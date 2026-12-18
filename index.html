@@ -5,60 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chess</title>
 <link rel="icon" href="wK.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav id="side">
-  <button class="nav logo" data-go="play" title="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 10H5z"/><rect x="5" y="18.5" width="14" height="2.5" rx="1"/></svg></button>
-  <button class="nav" data-go="play" title="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
-  <button class="nav" data-go="leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg></button>
-  <button class="nav" data-go="friends" title="Friends"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z"/><circle cx="17" cy="9" r="2.8"/><path d="M17 13.2c3 0 5 2 5 5.3h-4.5c0-2-.6-3.8-2-5 .5-.2 1-.3 1.5-.3z"/></svg><span class="dot" id="frDot"></span></button>
+  <a class="brand" data-go="play"><img src="wK.png" alt=""><span>Chess</span></a>
+  <button class="nav" data-go="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span></button>
+  <button class="nav" data-go="leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg><span>Leaderboard</span></button>
+  <button class="nav" data-go="friends"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5z"/><circle cx="17" cy="9" r="2.8"/><path d="M17 13.2c3 0 5 2 5 5.3h-4.5c0-2-.6-3.8-2-5 .5-.2 1-.3 1.5-.3z"/></svg><span>Friends</span><i class="dot" id="frDot"></i></button>
   <div class="spacer"></div>
-  <button class="nav" id="navSet" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 00-1.7-1L14 3h-4l-.4 2.9a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 001.7 1L10 21h4l.4-2.9a7.4 7.4 0 001.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg></button>
-  <button class="nav" data-go="profile" id="navMe" title="Profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button>
+  <button class="nav" id="navSet"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 00-1.7-1L14 3h-4l-.4 2.9a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 001.7 1L10 21h4l.4-2.9a7.4 7.4 0 001.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/></svg><span>Settings</span></button>
+  <button class="nav me" data-go="profile" id="navMe"></button>
 </nav>
 
 <main id="main">
   <div id="boardView">
     <div id="col">
-      <div class="pbar" id="barT"><div class="pav"></div><div class="pn"><b></b><div class="caps"></div></div><div class="clock"></div></div>
-      <div id="board"><div id="sqs"></div><div id="pcs"></div><div id="promo"><div class="bg"></div><div class="pk"></div></div></div>
-      <div class="pbar" id="barB"><div class="pav"></div><div class="pn"><b></b><div class="caps"></div></div><div class="clock"></div></div>
+      <div class="pbar" id="barT"><button class="pav"></button><div class="pn"><button class="who"></button><div class="caps"></div></div><div class="clock"><i></i><span></span></div></div>
+      <div id="board">
+        <div id="sqs"></div>
+        <svg id="marks" viewBox="0 0 8 8" preserveAspectRatio="none"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(255,170,0,.85)"/></marker></defs><g id="mk"></g></svg>
+        <div id="pcs"></div>
+        <div id="promo"><div class="bg"></div><div class="pk"></div></div>
+      </div>
+      <div class="pbar" id="barB"><button class="pav"></button><div class="pn"><button class="who"></button><div class="caps"></div></div><div class="clock"><i></i><span></span></div></div>
     </div>
 
     <aside id="panel">
       <section class="view show" id="vSetup">
-        <div class="tabs"><button id="tabOnline" class="on">Play Online</button><button id="tabBots">Play Bots</button></div>
+        <div class="tabs"><button id="tabOnline" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Online</button><button id="tabBots"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.5" fill="#262421"/><circle cx="14.5" cy="13" r="1.5" fill="#262421"/><path d="M12 3v5M10 3h4" stroke="currentColor" stroke-width="2"/></svg>Bots</button></div>
         <div class="pbody" id="onlineSetup">
           <div id="onlineMe"></div>
-          <div class="lbl">Time control</div>
-          <div class="tcs" id="tcsOnline"></div>
+          <button class="tcpick" id="tcPickOn"></button>
+          <div class="tcgrid" id="tcGridOn"></div>
         </div>
         <div class="pbody" id="botSetup" hidden>
-          <div class="lbl">Opponent</div>
-          <div id="bots" style="display:flex;flex-direction:column;gap:7px"></div>
-          <div class="lbl">Time control</div>
-          <div class="tcs" id="tcsBot"></div>
-          <div class="lbl">Play as</div>
-          <div class="seg" id="sideSeg"><button data-v="w" class="on">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div>
+          <div id="bots"></div>
+          <button class="tcpick" id="tcPickBot"></button>
+          <div class="tcgrid" id="tcGridBot"></div>
+          <div class="lbl">I play as</div>
+          <div class="seg" id="sideSeg"><button data-v="w" class="on"><img src="wK.png" alt="">White</button><button data-v="r"><span class="half"></span>Random</button><button data-v="b"><img src="bK.png" alt="">Black</button></div>
         </div>
-        <div class="pfoot"><button class="primary" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span></button></div>
+        <div class="pfoot"><button class="primary" id="playBtn"><span>Play</span></button></div>
       </section>
 
       <section class="view" id="vSearch">
-        <div class="ph">Finding a game</div>
-        <div class="searching"><div class="spin"></div><b id="searchTc"></b><span id="searchTime">0:00</span><span class="note" style="padding:0 30px">You'll be matched with someone near your rating.</span></div>
-        <div class="pfoot"><button class="primary" id="cancelSearch" style="background:var(--card);color:var(--txt);box-shadow:none;border:1px solid var(--line)">Cancel</button></div>
+        <div class="searching">
+          <div class="radar"><i></i><i></i><i></i><div class="radar-me" id="searchAv"></div></div>
+          <b>Finding opponent</b>
+          <div class="chip" id="searchTc"></div>
+          <span class="big-time" id="searchTime">0:00</span>
+          <p class="tip" id="searchTip"></p>
+        </div>
+        <div class="pfoot"><button class="secondary" id="cancelSearch">Cancel</button></div>
       </section>
 
       <section class="view" id="vGame">
-        <div class="ph"><div class="pav" id="gAv" style="width:34px;height:34px"></div><span id="gTitle"></span></div>
-        <div class="pbody" id="mlist"></div>
-        <div id="think" class="off"><span class="dots"><i></i><i></i><i></i></span><span id="thinkTxt"></span></div>
-        <div class="banner" id="drawBanner" hidden><span id="drawTxt"></span><button id="drawYes">Accept</button><button id="drawNo">Decline</button></div>
-        <div class="chat" id="gChat" hidden><div class="msgs" id="gMsgs"></div>
-          <form class="chatin" id="gChatForm"><input id="gChatIn" maxlength="200" placeholder="Say something..." autocomplete="off"><button><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form></div>
+        <div class="ghead"><div class="pav" id="gAv"></div><div><b id="gTitle"></b><small id="gSub"></small></div></div>
+        <div class="tabs small" id="gTabs"><button data-t="moves" class="on">Moves</button><button data-t="chat" id="chatTab">Chat<i class="dot" id="chatDot"></i></button></div>
+        <div class="tbody" id="tMoves"><div id="mlist"></div></div>
+        <div class="tbody" id="tChat" hidden><div class="msgs" id="gMsgs"></div>
+          <form class="chatin" id="gChatForm"><input id="gChatIn" maxlength="200" placeholder="Send a message..." autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form></div>
+        <div class="navbar"><button data-n="first" title="Start">⏮</button><button data-n="prev" title="Back">◀</button><button data-n="next" title="Forward">▶</button><button data-n="last" title="Live">⏭</button></div>
+        <div id="status" class="off"><span class="dots"><i></i><i></i><i></i></span><span id="statusTxt"></span></div>
         <div class="pfoot" id="gBtns"></div>
       </section>
     </aside>
@@ -66,30 +76,9 @@
   <div id="pageView"></div>
 </main>
 
-<div class="modal" id="endM"><div class="card">
-  <svg class="big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg>
-  <h2 id="endT"></h2><p id="endS"></p><div class="elo" id="endElo"></div>
-  <div class="btns" id="endBtns"></div>
-</div></div>
-
-<div class="modal" id="setM"><div class="card">
-  <h2 style="font-size:22px;margin-bottom:8px">Settings</h2>
-  <div class="srow">Board<div class="seg" id="themeSeg"><button data-v="brown">Wood</button><button data-v="green">Green</button><button data-v="slate">Ice</button></div></div>
-  <div class="srow">Show legal moves<button class="tg" id="tgHints"></button></div>
-  <div class="srow">Animations<button class="tg" id="tgAnim"></button></div>
-  <div class="btns" style="margin-top:18px"><button class="w" id="setClose">Done</button></div>
-</div></div>
-
-<div class="modal" id="authM"><form class="card" id="authForm">
-  <h2 id="authT" style="font-size:24px">Log in</h2><p id="authS">Play people from around the world</p>
-  <input class="field" id="authName" placeholder="Username" autocomplete="username" maxlength="16">
-  <input class="field" id="authPass" type="password" placeholder="Password" autocomplete="current-password" maxlength="100">
-  <div class="err" id="authErr"></div>
-  <div class="btns"><button class="w" id="authGo">Log in</button></div>
-  <p style="margin:14px 0 0;font-size:14px"><a href="#" id="authSwap">New here? Create an account</a></p>
-</form></div>
-
+<div id="modals"></div>
 <div id="toasts"></div>
+<div id="conn" hidden><span class="spin sm"></span><span id="connTxt">Connecting...</span></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="engine.js"></script>

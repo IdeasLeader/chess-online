@@ -10,8 +10,14 @@ const E = require('./engine.js');
 const { createStore } = require('./store');
 
 const PORT = process.env.PORT || 3000;
-const TCS = [60, 180, 300, 600, 900];          // time controls in seconds
-const START_ELO = 1200;
+// time control = { base: seconds, inc: seconds added after each move }
+const validTc = t => {
+  const base = Number(t?.base), inc = Number(t?.inc ?? 0);
+  return Number.isInteger(base) && base >= 30 && base <= 3600 && Number.isInteger(inc) && inc >= 0 && inc <= 60 ? { base, inc } : null;
+};
+const tcKey = t => t.base + '+' + t.inc;
+// new players pick their level when signing up, like chess.com
+const LEVELS = { new: 400, beginner: 800, intermediate: 1200, advanced: 1600 };
 const FIRST_MOVE_MS = 30000;                    // abort if a first move takes longer
 const DISCONNECT_MS = 60000;                    // lose if gone this long mid-game
 
@@ -35,7 +41,7 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
   // ---------- helpers ----------
   const newId = () => crypto.randomBytes(9).toString('base64url');
   const sha = t => crypto.createHash('sha256').update(t).digest('hex');
-  const pub = u => u && ({ id: u.id, name: u.name, elo: u.elo, games: u.games, wins: u.wins, losses: u.losses, draws: u.draws, created: u.created });
+  const pub = u => u && ({ id: u.id, name: u.name, elo: u.elo, peak: Math.max(u.peak || 0, u.elo), games: u.games, wins: u.wins, losses: u.losses, draws: u.draws, created: u.created });
   const byName = n => users.get(nameIdx.get(String(n || '').toLowerCase()));
   const hits = new Map();
   function limited(key, max, ms) {
@@ -54,12 +60,13 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
   }
   app.post('/api/register', async (req, res) => {
     if (limited('reg:' + req.ip, 5, 3600000)) return res.status(429).json({ error: 'Too many sign ups, try later' });
-    const { name, pass } = req.body || {};
+    const { name, pass, level } = req.body || {};
     if (typeof name !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(name)) return res.status(400).json({ error: 'Username: 3-16 letters, numbers or _' });
     if (typeof pass !== 'string' || pass.length < 6 || pass.length > 100) return res.status(400).json({ error: 'Password must be at least 6 characters' });
     if (nameIdx.has(name.toLowerCase())) return res.status(409).json({ error: 'That username is taken' });
     const u = { id: newId(), name, nameLower: name.toLowerCase(), pass: await bcrypt.hash(pass, 10), tokens: [],
-      elo: START_ELO, games: 0, wins: 0, losses: 0, draws: 0, created: Date.now(), friends: [], reqIn: [], reqOut: [] };
+      elo: LEVELS[level] || LEVELS.beginner, games: 0, wins: 0, losses: 0, draws: 0, created: Date.now(), friends: [], reqIn: [], reqOut: [] };
+    u.peak = u.elo;
     users.set(u.id, u); nameIdx.set(u.nameLower, u.id);
     res.json({ token: issueToken(u), user: pub(u) });
   });
@@ -131,7 +138,8 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
       moves: g.moves, times: { w: Math.max(0, timeLeft(g, 'w')), b: Math.max(0, timeLeft(g, 'b')) }, clockRuns: clockRuns(g),
       firstMoveLeft: g.status === 'playing' && g.moves.length < 2 ? Math.max(0, FIRST_MOVE_MS - (Date.now() - g.turnStart)) : null,
       status: g.status, result: g.result, how: g.how, winner: g.winner, eloChange: g.eloChange, drawOffer: g.drawOffer,
-      chat: g.chat.slice(-50), rematch: g.rematch || null, dc: Object.keys(g.dc),
+      chat: g.chat.slice(-50), rematch: g.rematch || null,
+      dc: Object.fromEntries(Object.entries(g.dc).map(([id, t]) => [id, Math.max(0, DISCONNECT_MS - (Date.now() - t))])),
     };
   }
   const sendGame = g => io.to('g:' + g.id).emit('game', gameView(g));
@@ -141,7 +149,7 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
     const [wId, bId] = Math.random() < 0.5 ? [uidA, uidB] : [uidB, uidA];
     const W = users.get(wId), B = users.get(bId);
     const g = { id: newId(), tc, w: { id: W.id, name: W.name, elo: W.elo }, b: { id: B.id, name: B.name, elo: B.elo },
-      s: E.start(), moves: [], times: { w: tc * 1000, b: tc * 1000 }, turnStart: Date.now(), status: 'playing',
+      s: E.start(), moves: [], times: { w: tc.base * 1000, b: tc.base * 1000 }, turnStart: Date.now(), status: 'playing',
       drawOffer: null, chat: [], dc: {}, reps: new Map(), halfmove: 0 };
     g.reps.set(posKey(g.s), 1);
     games.set(g.id, g);
@@ -169,7 +177,7 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
       const sw = winner === 'w' ? 1 : winner === 'b' ? 0 : 0.5;
       const dW = eloDelta(W.elo, B.elo, sw, W.games), dB = eloDelta(B.elo, W.elo, 1 - sw, B.games);
       W.elo = Math.max(100, W.elo + dW); B.elo = Math.max(100, B.elo + dB);
-      W.games++; B.games++;
+      W.games++; B.games++; W.peak = Math.max(W.peak || 0, W.elo); B.peak = Math.max(B.peak || 0, B.elo);
       if (sw === 1) { W.wins++; B.losses++; } else if (sw === 0) { B.wins++; W.losses++; } else { W.draws++; B.draws++; }
       g.eloChange = { w: dW, b: dB };
       store.saveUser(W); store.saveUser(B);
@@ -190,6 +198,7 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
     if (clockRuns(g)) {
       g.times[c] -= now - g.turnStart;
       if (g.times[c] <= 0) { g.times[c] = 0; return endGame(g, onlyMinor(g.s, other(c)) ? null : other(c), 'on time'); }
+      g.times[c] += g.tc.inc * 1000;
     }
     const isPawn = g.s.b[from][1] === 'P', isCap = !!g.s.b[to] || m.ep;
     const san = E.san(g.s, m);
@@ -229,9 +238,10 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
       let best = null, bestGap = Infinity;
       for (let j = i + 1; j < queue.length; j++) {
         const b = queue[j], ub = users.get(b.uid);
-        if (b.tc !== a.tc || !ua || !ub) continue;
+        if (tcKey(b.tc) !== tcKey(a.tc) || !ua || !ub) continue;
         const gap = Math.abs(ua.elo - ub.elo);
-        const allowed = 100 + Math.max(now - a.since, now - b.since) / 1000 * 25;
+        const waited = Math.max(now - a.since, now - b.since) / 1000;
+        const allowed = waited > 20 ? Infinity : 150 + waited * 40;  // few players online? widen fast
         if (gap <= allowed && gap < bestGap) { best = b; bestGap = gap; }
       }
       if (best) { createGame(a.uid, best.uid, a.tc); return; }
@@ -261,7 +271,7 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
     });
 
     on('queue:join', ({ tc }) => {
-      if (!TCS.includes(tc)) return;
+      tc = validTc(tc); if (!tc) return;
       if (userGame.has(uid)) return toast(uid, 'Finish your current game first');
       queue = queue.filter(x => x.uid !== uid);
       const entry = { uid, tc, since: Date.now() };
@@ -355,8 +365,8 @@ const DISCONNECT_MS = 60000;                    // lose if gone this long mid-ga
 
     // challenges (friends only)
     on('challenge', ({ to, tc }) => {
-      const t = users.get(to);
-      if (!t || !me().friends.includes(to) || !TCS.includes(tc)) return;
+      const t = users.get(to); tc = validTc(tc);
+      if (!t || !me().friends.includes(to) || !tc) return;
       if (!online.has(to)) return toast(uid, t.name + ' is offline');
       if (userGame.has(uid) || userGame.has(to)) return toast(uid, 'One of you is in a game');
       challenges.set(uid + '>' + to, { tc, ts: Date.now() });
