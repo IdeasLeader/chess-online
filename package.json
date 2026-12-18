@@ -1,0 +1,18 @@
+{
+  "name": "chess-online",
+  "version": "1.0.0",
+  "description": "Online chess: accounts, matchmaking, Elo, friends, chat, leaderboard, bots",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "mongodb": "^7.10.1",
+    "socket.io": "^4.8.4"
+  }
+}
